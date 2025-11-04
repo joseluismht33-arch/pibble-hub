@@ -1,0 +1,146 @@
+-- Safe Multi-Hub Inspirado em Chaos & Coquette
+-- LocalScript em StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- === GUI PRINCIPAL ===
+local ScreenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+ScreenGui.Name = "SafeMultiHub"
+
+-- Botão para abrir/fechar hub
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0,120,0,50)
+ToggleButton.Position = UDim2.new(0,10,0,10)
+ToggleButton.Text = "Abrir Hub"
+ToggleButton.Parent = ScreenGui
+
+-- Frame do Hub
+local HubFrame = Instance.new("Frame")
+HubFrame.Size = UDim2.new(0,350,0,500)
+HubFrame.Position = UDim2.new(0,10,0,70)
+HubFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+HubFrame.Visible = false
+HubFrame.Parent = ScreenGui
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "Safe Multi Hub"
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextScaled = true
+Title.Parent = HubFrame
+
+-- Imagem de cachorro
+local DogImage = Instance.new("ImageLabel")
+DogImage.Size = UDim2.new(0,100,0,100)
+DogImage.Position = UDim2.new(1,-110,0,50)
+DogImage.Image = "rbxassetid://1122334455" -- Coloque um Asset ID válido de cachorro
+DogImage.BackgroundTransparency = 1
+DogImage.Parent = HubFrame
+
+-- === TABS / CATEGORIAS ===
+local Tabs = {"Admin", "Utilities", "Movement", "Appearance"}
+local TabButtons = {}
+local TabFrames = {}
+
+local TabLayout = Instance.new("Frame")
+TabLayout.Size = UDim2.new(1,0,0,40)
+TabLayout.Position = UDim2.new(0,0,0,40)
+TabLayout.BackgroundTransparency = 1
+TabLayout.Parent = HubFrame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.FillDirection = Enum.FillDirection.Horizontal
+UIListLayout.Parent = TabLayout
+
+-- Função para criar frames de cada aba
+for i, tabName in ipairs(Tabs) do
+    local btn = Instance.new("TextButton")
+    btn.Text = tabName
+    btn.Size = UDim2.new(0,80,1,0)
+    btn.Parent = TabLayout
+    TabButtons[tabName] = btn
+
+    local frame = Instance.new("ScrollingFrame")
+    frame.Size = UDim2.new(1,-20,1,-90)
+    frame.Position = UDim2.new(0,10,0,90)
+    frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    frame.Visible = false
+    frame.Parent = HubFrame
+    TabFrames[tabName] = frame
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0,5)
+    layout.Parent = frame
+
+    btn.MouseButton1Click:Connect(function()
+        for _, f in pairs(TabFrames) do f.Visible = false end
+        frame.Visible = true
+    end)
+end
+
+-- === FUNÇÕES DE COMANDO ===
+local function createButton(frame, text, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1,0,0,40)
+    btn.Text = text
+    btn.Parent = frame
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Admin
+createButton(TabFrames["Admin"], "Teleport to Player", function()
+    local targetName = player:PromptInput("Digite o nome do jogador:", "")
+    local target = Players:FindFirstChild(targetName)
+    if target and target.Character and player.Character then
+        player.Character:SetPrimaryPartCFrame(target.Character.PrimaryPart.CFrame + Vector3.new(0,5,0))
+    end
+end)
+createButton(TabFrames["Admin"], "Heal Player", function()
+    local targetName = player:PromptInput("Digite o nome do jogador:", "")
+    local target = Players:FindFirstChild(targetName)
+    if target and target.Character and target.Character:FindFirstChild("Humanoid") then
+        target.Character.Humanoid.Health = target.Character.Humanoid.MaxHealth
+    end
+end)
+
+-- Utilities
+createButton(TabFrames["Utilities"], "Print Hello", function()
+    print("Hello from Safe Multi Hub!")
+end)
+
+-- Movement
+createButton(TabFrames["Movement"], "Increase Jump", function()
+    if player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.JumpPower = 100
+    end
+end)
+createButton(TabFrames["Movement"], "Increase Speed", function()
+    if player.Character and player.Character:FindFirstChild("Humanoid") then
+        player.Character.Humanoid.WalkSpeed = 32
+    end
+end)
+
+-- Appearance
+createButton(TabFrames["Appearance"], "Change My Color", function()
+    local colorName = player:PromptInput("Digite a cor:", "")
+    local color = BrickColor.new(colorName)
+    if player.Character then
+        for _, part in ipairs(player.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.BrickColor = color
+            end
+        end
+    end
+end)
+
+-- Toggle hub
+ToggleButton.MouseButton1Click:Connect(function()
+    HubFrame.Visible = not HubFrame.Visible
+    ToggleButton.Text = HubFrame.Visible and "Fechar Hub" or "Abrir Hub"
+end)
+
+print("Safe Multi Hub Carregado! ✅")
